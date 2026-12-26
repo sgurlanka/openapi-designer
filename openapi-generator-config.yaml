@@ -1,0 +1,4 @@
+# Pass this file to OpenAPI Generator (CLI: -c openapi-generator-config.yaml)
+# These explicit false values preserve the generator's previous default behavior.
+generateJsonIncludeAnnotations: false
+generateJsonSetterNullsAnnotations: false

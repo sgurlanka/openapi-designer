@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenAPI Designer</title>
+  <style>
+    :root{--ink:#172b3a;--muted:#667b8c;--line:#d9e3e9;--blue:#176b87;--pale:#eef7fa;--bg:#f5f8fa;--white:#fff;--green:#24744a;--red:#a23434}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:#123b50;color:white;padding:22px max(24px,calc((100% - 1240px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px}
+    header h1{font-size:21px;margin:0;font-weight:650}header p{margin:3px 0 0;color:#c1d7e1;font-size:13px}.badge{border:1px solid #78a9bb;border-radius:20px;padding:5px 12px;font-size:12px;color:#e6f4f8}
+    main{max-width:1240px;margin:26px auto;padding:0 22px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(400px,.95fr);gap:22px;align-items:start}
+    .panel{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #17354a0b;overflow:hidden}.panel-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panel-head h2{font-size:16px;margin:0}.panel-body{padding:20px}
+    .section{padding:0 0 20px;margin-bottom:20px;border-bottom:1px solid #e7edf0}.section:last-child{border:0;padding:0;margin:0}.section-title{font-weight:650;font-size:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:600;color:#496170}input,select,textarea{font:inherit;color:var(--ink);border:1px solid #cbd9e0;border-radius:7px;padding:9px 10px;background:#fff;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #acd4e2;border-color:#4289a2}textarea{min-height:58px;resize:vertical}
+    .fields{display:flex;flex-direction:column;gap:8px}.field-row{display:grid;grid-template-columns:1.15fr .86fr 72px 1.2fr 32px;gap:7px;align-items:center}.field-row input,.field-row select{padding:7px 8px;font-size:13px}.field-row label{font-size:11px;font-weight:500;display:flex;gap:5px;align-items:center;justify-content:center}.field-row label input{width:14px;height:14px}.remove{border:0;background:transparent;color:#778a96;font-size:20px;cursor:pointer;line-height:1}.remove:hover{color:var(--red)}
+    button{font:inherit;border:0;border-radius:7px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}button:hover{background:#105a73}button.secondary{color:var(--blue);background:#eaf4f7;border:1px solid #c8e0e9;padding:6px 10px;font-size:12px}button.secondary:hover{background:#dceef3}.actions{display:flex;gap:9px;align-items:center}.generate{width:100%;padding:12px}.hint{font-size:12px;color:var(--muted);margin:7px 0 0}.error{display:none;margin:12px 0 0;color:var(--red);background:#fff1f0;border:1px solid #f0ceca;padding:9px 11px;border-radius:7px;font-size:13px}
+    .tabs{display:flex;gap:4px}.tab{background:transparent;color:#5f7583;padding:7px 10px;border-radius:6px;font-size:12px}.tab.active{background:var(--pale);color:var(--blue)}.preview{min-height:400px;max-height:66vh;overflow:auto;background:#10232e;color:#d9e9ef;padding:18px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}.download{background:transparent;color:var(--blue);border:1px solid #bed5df;padding:7px 10px;font-size:12px}.download:disabled{opacity:.45;cursor:not-allowed}.file-list{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:7px;flex-wrap:wrap}.file-chip{font:11px ui-monospace,monospace;color:#436171;background:#eef4f6;padding:5px 8px;border-radius:5px}.empty{color:#96a9b3}.status{font-size:12px;color:var(--green);margin-left:auto}.status:empty{display:none}
+    @media(max-width:900px){main{grid-template-columns:1fr}.preview{min-height:320px}}@media(max-width:560px){header{padding:18px;align-items:flex-start}.badge{display:none}main{padding:0 12px;margin:14px auto}.panel-body{padding:15px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.field-row{grid-template-columns:1fr 1fr 60px 28px}.field-row .desc{grid-column:1/3}.field-row label{grid-column:3;grid-row:1/3}.field-row .remove{grid-column:4;grid-row:1/3}.tabs{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<header><div><h1>OpenAPI Designer</h1><p>Design an endpoint and generate its OpenAPI contract and Java starter classes.</p></div><span class="badge">Spring Boot · OpenAPI 3.0.3</span></header>
+<main>
+  <section class="panel">
+    <div class="panel-head"><h2>API design</h2><span class="hint">Start with an operation, add fields as needed</span></div>
+    <div class="panel-body">
+      <form id="designForm">
+        <div class="section"><div class="section-title">API details</div><div class="grid">
+          <div class="field"><label for="apiName">API name</label><input id="apiName" value="Customer API" required></div>
+          <div class="field"><label for="version">Version</label><input id="version" value="1.0.0" required></div>
+          <div class="field full"><label for="description">Description</label><input id="description" value="Manage customer records"></div>
+          <div class="field"><label for="serverUrl">Server URL</label><input id="serverUrl" value="https://api.example.com"></div>
+          <div class="field"><label for="basePackage">Java package</label><input id="basePackage" value="com.example.customer"></div>
+        </div></div>
+        <div class="section"><div class="section-title">Operation</div><div class="grid">
+          <div class="field"><label for="httpMethod">HTTP method</label><select id="httpMethod"><option>POST</option><option>GET</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></div>
+          <div class="field"><label for="endpointPath">Endpoint path</label><input id="endpointPath" value="/api/customers" required></div>
+          <div class="field"><label for="operationId">Operation ID / method</label><input id="operationId" value="createCustomer" required></div>
+          <div class="field"><label for="summary">Summary</label><input id="summary" value="Create a customer"></div>
+          <div class="field"><label for="controllerClass">Controller class</label><input id="controllerClass" value="CustomerController"></div>
+          <div class="field"><label for="serviceClass">Service class / interface</label><input id="serviceClass" value="CustomerService"></div>
+        </div></div>
+        <div class="section"><div class="section-title">Request headers <button type="button" class="secondary" data-add="header">+ Add header</button></div><div class="fields" id="headerFields"></div><p class="hint">Headers are emitted as OpenAPI header parameters and Spring @RequestHeader arguments.</p></div>
+        <div class="section"><div class="section-title">Request DTO <div class="actions"><input id="requestClass" value="CreateCustomerRequest" aria-label="Request class name" style="width:190px"><button type="button" class="secondary" data-add="request">+ Add field</button></div></div><div class="fields" id="requestFields"></div><p class="hint">Leave the request empty for operations without a JSON body.</p></div>
+        <div class="section"><div class="section-title">Response DTO <div class="actions"><input id="responseClass" value="CustomerResponse" aria-label="Response class name" style="width:190px"><button type="button" class="secondary" data-add="response">+ Add field</button></div></div><div class="fields" id="responseFields"></div></div>
+        <button class="generate" type="submit">Generate OpenAPI and Java preview</button><div class="error" id="error" role="alert"></div>
+      </form>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Generated output</h2><div class="actions"><span class="status" id="status"></span><button class="download" id="download" disabled>Download YAML</button></div></div>
+    <div class="panel-head" style="padding:8px 15px"><div class="tabs"><button type="button" class="tab active" data-tab="yaml">OpenAPI YAML</button><button type="button" class="tab" data-tab="java">Java files</button></div></div>
+    <pre class="preview" id="preview"><span class="empty">Your generated contract will appear here.</span></pre><div class="file-list" id="fileList"></div>
+  </section>
+</main>
+<script>
+  const state={yaml:"",files:{},tab:"yaml"};
+  const types=["String","Integer","Long","Double","Boolean","LocalDate","LocalDateTime"];
+  function addField(group,name="",type="String",required=false,description=""){
+    const row=document.createElement("div");row.className="field-row";
+    row.innerHTML=`<input class="fname" placeholder="fieldName" aria-label="Field name" value="${esc(name)}"><select class="ftype" aria-label="Field type">${types.map(t=>`<option ${t===type?"selected":""}>${t}</option>`).join("")}</select><label><input type="checkbox" class="freq" ${required?"checked":""}>Required</label><input class="desc" placeholder="Description" aria-label="Description" value="${esc(description)}"><button type="button" class="remove" aria-label="Remove field">×</button>`;
+    row.querySelector(".remove").onclick=()=>row.remove();document.getElementById(group+"Fields").append(row);
+  }
+  function addHeader(name="",type="String",required=false,description=""){
+    const row=document.createElement("div");row.className="field-row";
+    row.innerHTML=`<input class="fname" placeholder="X-Request-Id" aria-label="Header name" value="${esc(name)}"><select class="ftype" aria-label="Header type">${types.map(t=>`<option ${t===type?"selected":""}>${t}</option>`).join("")}</select><label><input type="checkbox" class="freq" ${required?"checked":""}>Required</label><input class="desc" placeholder="Description" aria-label="Description" value="${esc(description)}"><button type="button" class="remove" aria-label="Remove header">×</button>`;
+    row.querySelector(".remove").onclick=()=>row.remove();document.getElementById("headerFields").append(row);
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>b.dataset.add==="header"?addHeader():addField(b.dataset.add));
+  addField("request","name","String",true,"Customer name");addField("request","email","String",true,"Contact email");
+  addField("response","id","Long",true,"Generated customer ID");addField("response","name","String",true,"Customer name");addField("response","email","String",true,"Contact email");
+  function readFields(group){return [...document.querySelectorAll(`#${group}Fields .field-row`)].map(row=>({name:row.querySelector(".fname").value.trim(),type:row.querySelector(".ftype").value,required:row.querySelector(".freq").checked,description:row.querySelector(".desc").value.trim()})).filter(f=>f.name)}
+  function readHeaders(){return [...document.querySelectorAll("#headerFields .field-row")].map(row=>({name:row.querySelector(".fname").value.trim(),type:row.querySelector(".ftype").value,required:row.querySelector(".freq").checked,description:row.querySelector(".desc").value.trim()})).filter(h=>h.name)}
+  function design(){const d={};["apiName","description","version","serverUrl","basePackage","controllerClass","serviceClass","endpointPath","httpMethod","operationId","summary","requestClass","responseClass"].forEach(id=>d[id]=document.getElementById(id).value.trim());d.requestFields=readFields("request");d.responseFields=readFields("response");d.headers=readHeaders();return d;}
+  function render(){const preview=document.getElementById("preview"),files=document.getElementById("fileList");files.innerHTML="";
+    if(state.tab==="yaml"){preview.textContent=state.yaml;}
+    else{const names=Object.keys(state.files);preview.textContent=names.map(n=>`// ${n}\n${state.files[n]}`).join("\n\n");names.forEach(n=>{const chip=document.createElement("span");chip.className="file-chip";chip.textContent=n;files.append(chip);});}
+  }
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));render();});
+  document.getElementById("designForm").addEventListener("submit",async e=>{e.preventDefault();const error=document.getElementById("error"),status=document.getElementById("status"),btn=e.submitter;error.style.display="none";status.textContent="Generating…";btn.disabled=true;
+    try{const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(design())});const data=await response.json();if(!response.ok)throw new Error(data.message||"Could not generate output.");state.yaml=data.yaml;state.files=data.files||{};render();document.getElementById("download").disabled=false;status.textContent="Ready";}
+    catch(err){error.textContent=err.message;error.style.display="block";status.textContent="";}finally{btn.disabled=false;}
+  });
+  document.getElementById("download").onclick=()=>{const blob=new Blob([state.yaml],{type:"application/yaml;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="openapi.yaml";a.click();URL.revokeObjectURL(url);};
+</script>
+</body>
+</html>
